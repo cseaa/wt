@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>All The Best Bangara</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Google Sans', 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .animate-pulse-fast {
+            animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .8; transform: scale(1.05); }
+        }
+        
+        /* Glass Panel Styles */
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid;
+        }
+        
+        /* Light Theme Glass */
+        .glass-light {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Dark Theme Glass */
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* Safe area for iPhone home indicator */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- Icons ---
+        const Icons = {
+            Home: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+            Book: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>,
+            Code: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>,
+            User: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+            Moon: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>,
+            Sun: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>,
+            ChevronRight: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>,
+            ExternalLink: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>,
+            Crown: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-yellow-300 fill-yellow-400"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+        };
+
+        // --- Components ---
+
+        // 1. Loading Screen Component
+        const Loader = ({ show, theme }) => {
+            const [render, setRender] = useState(show);
+            
+            useEffect(() => {
+                if (show) setRender(true);
+                else {
+                    const timer = setTimeout(() => setRender(false), 500); 
+                    return () => clearTimeout(timer);
+                }
+            }, [show]);
+
+            if (!render) return null;
+            
+            return (
+                <div 
+                    className={`fixed inset-0 z-[100] flex flex-col items-center justify-center transition-opacity duration-500 ease-in-out ${show ? 'opacity-100' : 'opacity-0 pointer-events-none'} ${theme === 'dark' ? 'bg-slate-950 text-white' : 'bg-white text-gray-900'}`}
+                >
+                    <div className="relative transform transition-transform duration-700 hover:scale-105">
+                        <div className="w-48 h-48 rounded-full p-2 border-4 border-dashed border-blue-500 animate-spin-slow relative">
+                             <div className="absolute inset-0 rounded-full border-4 border-pink-400 animate-pulse"></div>
+                        </div>
+                        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 rounded-full overflow-hidden shadow-2xl border-4 border-white">
+                            <img 
+                                src="1.png" 
+                                alt="Bangara" 
+                                className="w-full h-full object-cover animate-pulse-fast"
+                                onError={(e) => {e.target.src = 'https://api.dicebear.com/7.x/avataaars/svg?seed=Bangara'}} 
+                            />
+                        </div>
+                    </div>
+                    <h1 className="mt-10 text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-pink-500 animate-bounce tracking-wide">
+                        All The Best Bangara
+                    </h1>
+                    <p className={`mt-3 text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Loading awesomeness...</p>
+                </div>
+            );
+        };
+
+        // 2. Pro Stats Component - Compact & Perfect Fit
+        const ProStatBox = ({ label, theme }) => {
+            const boxClass = theme === 'gpay' 
+                ? 'bg-gradient-to-br from-blue-600 to-indigo-600 shadow-md shadow-blue-200/50' 
+                : 'bg-gradient-to-br from-indigo-600 to-purple-800 border border-indigo-500/30';
+
+            return (
+                <div className={`flex flex-col items-center justify-center p-3 rounded-2xl shadow-lg text-white transform active:scale-95 transition-transform ${boxClass}`}>
+                    <div className="flex items-center gap-1">
+                        <span className="text-2xl font-bold">∞</span>
+                    </div>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider opacity-90 mt-1">{label}</span>
+                    <div className="mt-2 flex items-center gap-1 bg-white/20 px-2 py-0.5 rounded-full backdrop-blur-sm">
+                        <Icons.Crown />
+                        <span className="text-[9px] font-bold text-yellow-100 whitespace-nowrap">Pro</span>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- View Content Components ---
+
+        const HomeView = ({ theme, onNavigate, cardClass, subTextClass }) => (
+            <div className="space-y-5 pb-32 animate-fade-in pt-2">
+                {/* Header Card */}
+                <div className="relative overflow-hidden rounded-[2rem] bg-[#0b57d0] p-6 text-white shadow-xl">
+                    <div className="relative z-10">
+                        <h2 className="text-lg opacity-90 font-medium">Hello, My Wife ❤️</h2>
+                        <h1 className="text-3xl font-bold mt-1">Ready to Study?</h1>
+                        <p className="mt-2 opacity-80 text-sm leading-relaxed max-w-[80%]">Web Technology Lab Materials specially curated just for you.</p>
+                    </div>
+                    {/* Abstract Shapes */}
+                    <div className="absolute top-0 right-0 -mr-4 -mt-4 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl"></div>
+                    <div className="absolute bottom-0 left-0 -ml-4 -mb-4 w-24 h-24 bg-pink-400 opacity-20 rounded-full blur-xl"></div>
+                </div>
+
+                {/* Quick Access Grid */}
+                <div className="grid grid-cols-2 gap-4">
+                    <button 
+                        onClick={() => onNavigate('short')}
+                        className={`${cardClass} p-5 rounded-[24px] flex flex-col items-center justify-center gap-3 active:scale-95 transition-all h-36 group`}
+                    >
+                        <div className="w-12 h-12 rounded-full bg-[#c2e7ff] text-[#001d35] flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
+                            <Icons.Book />
+                        </div>
+                        <span className="font-semibold text-center text-sm">Short Programs</span>
+                    </button>
+
+                    <button 
+                        onClick={() => onNavigate('long')}
+                        className={`${cardClass} p-5 rounded-[24px] flex flex-col items-center justify-center gap-3 active:scale-95 transition-all h-36 group`}
+                    >
+                        <div className="w-12 h-12 rounded-full bg-[#ffd8e4] text-[#31111d] flex items-center justify-center group-hover:bg-pink-600 group-hover:text-white transition-colors duration-300">
+                            <Icons.Code />
+                        </div>
+                        <span className="font-semibold text-center text-sm">Long Programs</span>
+                    </button>
+                </div>
+
+                {/* Motivational Quote */}
+                <div className={`${cardClass} p-4 rounded-[24px] flex items-center gap-4`}>
+                    <div className="h-10 w-1 bg-yellow-400 rounded-full"></div>
+                    <div>
+                        <p className="text-sm italic opacity-80">"Believing in yourself is the first secret to success."</p>
+                        <p className="text-xs font-bold mt-1 text-blue-600">- For You</p>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const ShortProgramsView = ({ theme, cardClass, subTextClass }) => (
+            <div className="space-y-4 pb-32 animate-fade-in pt-2">
+                <div className="flex items-center justify-between mb-2 px-1">
+                    <h2 className="text-xl font-bold">Short Programs</h2>
+                    <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">Important</span>
+                </div>
+
+                <a href="https://drive.google.com/file/d/16JJ8-bkmyUT_E0nl-3TYBpclDtZqIPlm/view?usp=sharing" target="_blank" rel="noopener noreferrer" className={`block ${cardClass} p-4 rounded-[20px] flex items-center justify-between group active:scale-[0.98] transition-all cursor-pointer`}>
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold shadow-sm">PDF</div>
+                        <div>
+                            <h3 className="font-semibold text-base">Canva 1 to 10 programs</h3>
+                            <p className={`text-xs ${subTextClass} mt-0.5`}>Download PDF file</p>
+                        </div>
+                    </div>
+                    <div className={`p-2 rounded-full ${theme === 'gpay' ? 'bg-gray-100 group-hover:bg-gray-200' : 'bg-slate-800 group-hover:bg-slate-700'} transition-colors`}>
+                        <Icons.ChevronRight />
+                    </div>
+                </a>
+
+                <a href="https://drive.google.com/drive/folders/1VpteTHwhr3MK97iuaCMiaAEaZdkLkaLg?usp=sharing" target="_blank" rel="noopener noreferrer" className={`block ${cardClass} p-4 rounded-[20px] flex items-center justify-between group active:scale-[0.98] transition-all cursor-pointer`}>
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center font-bold shadow-sm">Zip</div>
+                        <div>
+                            <h3 className="font-semibold text-base">Ready for Output Files</h3>
+                            <p className={`text-xs ${subTextClass} mt-0.5`}>Programs 1-10 source</p>
+                        </div>
+                    </div>
+                    <div className={`p-2 rounded-full ${theme === 'gpay' ? 'bg-gray-100 group-hover:bg-gray-200' : 'bg-slate-800 group-hover:bg-slate-700'} transition-colors`}>
+                        <Icons.ChevronRight />
+                    </div>
+                </a>
+            </div>
+        );
+
+        const LongProgramsView = ({ theme, cardClass, subTextClass }) => (
+            <div className="space-y-4 pb-32 animate-fade-in pt-2">
+                <div className="flex items-center justify-between mb-2 px-1">
+                    <h2 className="text-xl font-bold">Long Programs</h2>
+                    <span className="text-xs bg-purple-100 text-purple-700 px-3 py-1 rounded-full font-medium">Manual</span>
+                </div>
+
+                <div className={`${cardClass} p-6 rounded-[24px] text-center space-y-5 flex flex-col items-center`}>
+                    <div className="w-16 h-16 bg-gradient-to-tr from-purple-500 to-pink-500 rounded-2xl rotate-3 flex items-center justify-center text-white shadow-xl transform transition-transform group-hover:rotate-6">
+                        <Icons.ExternalLink />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-lg mb-1">Netlify Source Code</h3>
+                        <p className={`text-sm ${subTextClass} leading-relaxed max-w-[250px] mx-auto`}>
+                            Ready for Output Files 1-10, Edu Exam Netlify ge Link Maderthini, E source codes big as in manual done bangara!
+                        </p>
+                    </div>
+                    <a href="https://drive.google.com/drive/folders/1S4lSTI7sqzb7DT3cEj6Yx2FH9fdCZyh0?usp=sharing" target="_blank" rel="noopener noreferrer" className="block w-full py-3.5 bg-[#0b57d0] text-white rounded-xl font-semibold shadow-lg hover:bg-blue-700 active:scale-95 transition-all text-sm">
+                        Open Netlify Link
+                    </a>
+                </div>
+            </div>
+        );
+
+        const ProfileView = ({ theme, cardClass, subTextClass }) => (
+            <div className="space-y-4 pb-28 animate-fade-in pt-2 flex flex-col h-full">
+                  <div className="text-center shrink-0">
+                    <div className="w-24 h-24 mx-auto rounded-full p-1 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 mb-2 shadow-lg">
+                         <div className="w-full h-full rounded-full bg-white overflow-hidden">
+                             <img 
+                                src="1.png" 
+                                className="w-full h-full object-cover" 
+                                alt="Profile"
+                                onError={(e) => {e.target.src = 'https://api.dicebear.com/7.x/avataaars/svg?seed=Bangara'}} 
+                             />
+                         </div>
+                    </div>
+                    <h2 className="text-xl font-bold">Bangara ❤️</h2>
+                    <p className={`text-xs ${subTextClass}`}>Best Web Developer (Future)</p>
+                </div>
+
+                <div className={`${cardClass} p-3 rounded-[20px] text-center border-l-4 border-yellow-400 bg-yellow-50/50 shrink-0`}>
+                    <p className="font-medium italic text-xs leading-relaxed text-gray-700">"Wishing you all the success in your exams! You are capable of amazing things."</p>
+                </div>
+
+                <div className="grow">
+                    <h3 className="font-bold text-base mb-3 px-2">Your Stats</h3>
+                    <div className="grid grid-cols-2 gap-3">
+                        <ProStatBox label="Talented" theme={theme} />
+                        <ProStatBox label="Beautiful" theme={theme} />
+                        <ProStatBox label="Hardworking" theme={theme} />
+                        <ProStatBox label="Smart" theme={theme} />
+                    </div>
+                </div>
+            </div>
+        );
+
+        // --- Main App Component ---
+
+        const App = () => {
+            const [view, setView] = useState('home');
+            const [initialLoading, setInitialLoading] = useState(true); 
+            const [theme, setTheme] = useState('gpay'); // 'gpay' (light) or 'dark'
+
+            const handleNavigation = (newView) => {
+                if (newView === view) return;
+                setView(newView);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            const toggleTheme = () => {
+                setTheme(prev => prev === 'gpay' ? 'dark' : 'gpay');
+            };
+
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    setInitialLoading(false);
+                }, 2500); 
+                return () => clearTimeout(timer);
+            }, []);
+
+            // --- Theme Styles ---
+            const bgClass = theme === 'gpay' ? 'bg-[#f0f4f9]' : 'bg-slate-950';
+            const textClass = theme === 'gpay' ? 'text-[#1f1f1f]' : 'text-gray-100';
+            
+            const cardClass = theme === 'gpay' 
+                ? 'bg-white shadow-none border-none' 
+                : 'bg-slate-900 border border-slate-800 shadow-md';
+            
+            const subTextClass = theme === 'gpay' ? 'text-[#444746]' : 'text-slate-400';
+            
+            // Bottom Bar Theme - Solid Background ("Pro Cover")
+            const navBarContainerClass = theme === 'gpay' 
+                ? 'bg-[#f0f4f9] border-gray-200' 
+                : 'bg-slate-950 border-slate-800';
+
+            return (
+                <div className={`min-h-screen ${bgClass} ${textClass} transition-colors duration-500 relative`}>
+                    
+                    {/* Background decorations */}
+                    <div className={`fixed top-0 left-0 w-full h-96 pointer-events-none transition-colors duration-500 ${theme === 'gpay' ? 'bg-gradient-to-b from-blue-100/30 to-transparent' : 'bg-gradient-to-b from-blue-900/10 to-transparent'}`}></div>
+
+                    {/* Loader */}
+                    <Loader show={initialLoading} theme={theme} />
+
+                    {/* Top Bar */}
+                    <header className={`sticky top-0 z-30 px-5 py-3 flex items-center justify-between glass-panel transition-all duration-500 ${theme === 'gpay' ? 'glass-light' : 'glass-dark'}`}>
+                        <div className="flex items-center gap-2">
+                           <div className="w-8 h-8 rounded-full bg-[#0b57d0] text-white flex items-center justify-center font-bold text-xs shadow-md">B</div>
+                           <span className="font-semibold tracking-tight text-sm">Bangara's App</span>
+                        </div>
+                        <button 
+                            onClick={toggleTheme}
+                            className={`p-2 rounded-full transition-all active:scale-90 ${theme === 'gpay' ? 'bg-gray-100 text-gray-600 hover:bg-gray-200' : 'bg-slate-800 text-yellow-400 hover:bg-slate-700 ring-1 ring-slate-700'}`}
+                        >
+                            {theme === 'gpay' ? <Icons.Moon /> : <Icons.Sun />}
+                        </button>
+                    </header>
+
+                    {/* Main Content Area */}
+                    <main className="px-4 max-w-md mx-auto relative z-10">
+                        {view === 'home' && <HomeView theme={theme} onNavigate={handleNavigation} cardClass={cardClass} subTextClass={subTextClass} />}
+                        {view === 'short' && <ShortProgramsView theme={theme} cardClass={cardClass} subTextClass={subTextClass} />}
+                        {view === 'long' && <LongProgramsView theme={theme} cardClass={cardClass} subTextClass={subTextClass} />}
+                        {view === 'profile' && <ProfileView theme={theme} cardClass={cardClass} subTextClass={subTextClass} />}
+                    </main>
+
+                    {/* Bottom Navigation - PRO COVER (Solid Background, Full Width) */}
+                    <div className={`fixed bottom-0 left-0 right-0 z-50 border-t pb-safe ${navBarContainerClass}`}>
+                        <div className="w-full max-w-md mx-auto px-2 py-2 flex items-center justify-around">
+                            
+                            <NavButton 
+                                active={view === 'home'} 
+                                onClick={() => handleNavigation('home')} 
+                                icon={<Icons.Home />} 
+                                label="Home"
+                                theme={theme}
+                            />
+                            
+                            <NavButton 
+                                active={view === 'short'} 
+                                onClick={() => handleNavigation('short')} 
+                                icon={<Icons.Book />} 
+                                label="Short"
+                                theme={theme}
+                            />
+
+                             <NavButton 
+                                active={view === 'long'} 
+                                onClick={() => handleNavigation('long')} 
+                                icon={<Icons.Code />} 
+                                label="Long"
+                                theme={theme}
+                            />
+
+                            <NavButton 
+                                active={view === 'profile'} 
+                                onClick={() => handleNavigation('profile')} 
+                                icon={<Icons.User />} 
+                                label="Profile"
+                                theme={theme}
+                            />
+
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const NavButton = ({ active, onClick, icon, label, theme }) => {
+            const isDark = theme === 'dark';
+            
+            const activeClass = isDark 
+                ? 'bg-blue-500/20 text-blue-400' 
+                : 'bg-[#c2e7ff] text-[#001d35]';
+                
+            const inactiveClass = isDark 
+                ? 'text-slate-500 hover:text-slate-300' 
+                : 'text-[#444746] hover:bg-gray-100';
+
+            return (
+                <button 
+                    onClick={onClick}
+                    className={`group flex flex-col items-center gap-1 w-16`}
+                >
+                    <div className={`px-5 py-1 rounded-full transition-all duration-300 ${active ? activeClass : inactiveClass}`}>
+                        <div className={`w-6 h-6 ${active ? 'scale-100' : 'scale-100'}`}>
+                            {icon}
+                        </div>
+                    </div>
+                    <span className={`text-[12px] font-medium transition-colors ${active ? (isDark ? 'text-blue-400' : 'text-[#1f1f1f]') : (isDark ? 'text-slate-500' : 'text-[#444746]')}`}>
+                        {label}
+                    </span>
+                </button>
+            );
+        };
+
+        const style = document.createElement('style');
+        style.textContent = `
+            .animate-fade-in {
+                animation: fadeIn 0.4s ease-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-spin-slow {
+                animation: spin 8s linear infinite;
+            }
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
